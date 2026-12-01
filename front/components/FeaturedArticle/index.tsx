@@ -6,12 +6,15 @@ import styles from './index.module.css';
 
 type Props = {
   article: Article;
+  // ピン留めした記事なら true。ラベルを LATEST でなく PICK UP にする
+  isPinned?: boolean;
 };
 
-// 一覧の一番上に大きく置く、最新の 1 本
-export default function FeaturedArticle({ article }: Props) {
+// 一覧の一番上に大きく置く 1 本（ピン留めした記事か、最新の記事）
+export default function FeaturedArticle({ article, isPinned = false }: Props) {
   const cover = article.cover?.url;
   const tag = article.tags?.[0];
+  const label = isPinned ? 'PICK UP' : 'LATEST';
   return (
     <article className={styles.hero}>
       <Link
@@ -25,7 +28,7 @@ export default function FeaturedArticle({ article }: Props) {
           </>
         )}
         <div className={styles.text}>
-          <p className={styles.label}>{tag ? `LATEST ・ ${tag.name}` : 'LATEST'}</p>
+          <p className={styles.label}>{tag ? `${label} ・ ${tag.name}` : label}</p>
           <h2 className={styles.title}>{article.title}</h2>
           <PublishedDate date={article.publishedAt || article.createdAt} />
         </div>

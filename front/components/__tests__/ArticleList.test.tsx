@@ -155,6 +155,44 @@ describe('ArticleList', () => {
       expect(screen.getAllByRole('listitem')).toHaveLength(3);
     });
 
+    it('pinned を渡すと、その記事を大きく置き、一覧からは外す', () => {
+      render(<ArticleList articles={three} featured pinned={three[1]} />);
+
+      expect(screen.getByRole('heading', { level: 2, name: 'Second Article' })).toBeInTheDocument();
+      expect(screen.getByText(/PICK UP/)).toBeInTheDocument();
+      expect(screen.queryByText(/LATEST/)).not.toBeInTheDocument();
+      const cards = screen.getAllByRole('listitem');
+      expect(cards).toHaveLength(2);
+      expect(cards[0]).toHaveTextContent('First Article');
+      expect(cards[1]).toHaveTextContent('Third Article');
+    });
+
+    it('pinned が一覧に無い記事でも大きく置き、一覧は全部をカードで並べる', () => {
+      const old: Article = { ...mockArticles[0], id: '99', title: 'Old Pinned Article' };
+
+      render(<ArticleList articles={three} featured pinned={old} />);
+
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Old Pinned Article' }),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    });
+
+    it('pinned が null なら、先頭の 1 本を LATEST で大きく置く', () => {
+      render(<ArticleList articles={three} featured pinned={null} />);
+
+      expect(screen.getByRole('heading', { level: 2, name: 'First Article' })).toBeInTheDocument();
+      expect(screen.getByText(/LATEST/)).toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    });
+
+    it('featured を渡さなければ、pinned があっても全部をカードで並べる', () => {
+      render(<ArticleList articles={three} pinned={three[1]} />);
+
+      expect(screen.queryByText(/PICK UP/)).not.toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    });
+
     it('記事が 1 本だけなら、大きい 1 本だけを出す', () => {
       render(<ArticleList articles={mockArticles} featured />);
 

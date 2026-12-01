@@ -14,6 +14,7 @@ jest.mock('microcms-js-sdk', () => {
 // テスト対象をモック設定後にインポート
 import {
   getList,
+  getPinnedArticle,
   getDetail,
   getTagList,
   getTag,
@@ -114,6 +115,45 @@ describe('microCMS API', () => {
         offset: 0,
         limit: 0,
       });
+    });
+  });
+
+  describe('getPinnedArticle', () => {
+    it('pinned がオンの公開記事を、公開日の新しい順に 1 本だけ取る', async () => {
+      const pinned = { id: 'p1', title: 'Pinned' };
+      const mockClient = getMockClient();
+      mockClient.getList.mockResolvedValue({ contents: [pinned], totalCount: 1 });
+
+      const result = await getPinnedArticle();
+
+      expect(mockClient.getList).toHaveBeenCalledWith({
+        endpoint: 'blog',
+        queries: {
+          limit: 1,
+          fields: expect.stringContaining('cover'),
+          orders: '-publishedAt',
+          filters: 'publishedAt[exists][and](pinned[equals]true)',
+        },
+      });
+      expect(result).toEqual(pinned);
+    });
+
+    it('オンの記事が無ければ null を返す', async () => {
+      const mockClient = getMockClient();
+      mockClient.getList.mockResolvedValue({ contents: [], totalCount: 0 });
+
+      expect(await getPinnedArticle()).toBeNull();
+    });
+
+    it('取得に失敗したら null を返す（トップは最新の 1 本に戻す）', async () => {
+      const mockClient = getMockClient();
+      mockClient.getList.mockRejectedValue(new Error('API Error'));
+
+      expect(await getPinnedArticle()).toBeNull();
+      expect(console.error).toHaveBeenCalledWith(
+        'Error fetching pinned article:',
+        expect.any(Error),
+      );
     });
   });
 

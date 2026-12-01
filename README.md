@@ -62,11 +62,13 @@ microCMS管理画面で以下のAPIを作成：
 
 | API名 | エンドポイント | フィールド |
 |------|------------|---------|
-| ブログ | blog | title, description, content, thumbnail, cover, tags, writer |
+| ブログ | blog | title, description, content, thumbnail, cover, pinned, tags, writer |
 | タグ | tags | name |
 | ライター | writers | name, profile, image |
 
 `cover`（画像・任意）は一覧のカードと記事の上に出す写真。未設定の記事は、一覧では写真なしの黒いカードになり、記事の上には写真を出さない。記事の上では切り抜かず、元の縦横比のまま出す（一覧では切り抜く）。同じ画像が本文にもあるときは、本文の最初の 1 枚を外す。`thumbnail` は SNS（OGP）用で、画面には出さない。
+
+`pinned`（真偽値・任意）をオンにした記事は、トップの大きい枠に固定される。オンの記事が無ければ最新の 1 本を出す。複数オンにしたときは公開日が新しいほうを出す。ピン留めした記事は、下の一覧には重ねて出さない。
 
 #### 3. ローカル開発環境のセットアップ
 ```bash

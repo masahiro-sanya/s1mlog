@@ -29,6 +29,8 @@ export type Blog = {
   thumbnail?: MicroCMSImage;
   // 一覧のカードと記事の上に出す写真。thumbnail は SNS（OGP）用で、画面には出さない
   cover?: MicroCMSImage;
+  // トップの大きい枠にピン留めするか。項目が無い・未設定は false と同じ扱い
+  pinned?: boolean;
   tags?: Tag[];
   writer?: Writer;
 };
@@ -95,6 +97,24 @@ export const getList = async (queries?: MicroCMSQueries) => {
   } catch (error) {
     console.error('Error fetching blog list:', error);
     return emptyList<Article>();
+  }
+};
+
+// トップの大きい枠にピン留めする記事を取得する。blog の真偽値 pinned がオンの公開記事のうち、公開日が新しい 1 本。
+// オンの記事が無い・取得失敗・microCMS に項目が無いときは null（呼び出し側は最新の 1 本に戻す）
+export const getPinnedArticle = async (): Promise<Article | null> => {
+  try {
+    const data = await getListOrThrow({
+      limit: 1,
+      fields: LIST_FIELDS,
+      filters: 'pinned[equals]true',
+      orders: '-publishedAt',
+    });
+    return data.contents[0] ?? null;
+  } catch (error) {
+    // 一覧の取得失敗（getList のログ）と見分けられるよう、別の文言で残す
+    console.error('Error fetching pinned article:', error);
+    return null;
   }
 };
 
