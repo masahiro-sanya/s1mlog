@@ -202,6 +202,152 @@ export const takeOutImage = (richText: string, imageUrl: string): { html: string
   }
 };
 
+type Shop = 'amazon' | 'rakuten' | 'yahoo' | 'official';
+
+// ボタンの並び順と文言
+const SHOP_ORDER: Shop[] = ['amazon', 'rakuten', 'yahoo', 'official'];
+const SHOP_LABEL: Record<Shop, string> = {
+  amazon: 'Amazon で見る',
+  rakuten: '楽天市場で見る',
+  yahoo: 'Yahoo!ショッピングで見る',
+  official: '公式サイトで見る',
+};
+
+const hostToShop = (host: string): Shop => {
+  const h = host.toLowerCase();
+  const is = (d: string) => h === d || h.endsWith(`.${d}`);
+  if (is('amazon.co.jp') || is('amazon.com') || is('amazon.jp') || is('amzn.to')) return 'amazon';
+  if (is('rakuten.co.jp') || is('rakuten.ne.jp')) return 'rakuten';
+  if (is('shopping.yahoo.co.jp')) return 'yahoo';
+  return 'official';
+};
+
+// ASP のリダイレクト URL で、飛び先の URL が入るクエリ名
+// （もしも: url / バリューコマース: vc_url / A8: a8ejpredirect / リンクシェア: murl）
+const REDIRECT_PARAMS = ['url', 'vc_url', 'a8ejpredirect', 'murl'];
+
+// リンク先 URL から店を判定する。ASP のリダイレクトは飛び先の URL で判定する
+const detectShop = (href: string): Shop => {
+  try {
+    const url = new URL(href);
+    if (isAffiliateUrl(href)) {
+      for (const key of REDIRECT_PARAMS) {
+        const target = url.searchParams.get(key);
+        if (!target) continue;
+        try {
+          return hostToShop(new URL(target).hostname);
+        } catch {
+          // 飛び先が URL として読めなければ次の候補を見る
+        }
+      }
+    }
+    return hostToShop(url.hostname);
+  } catch {
+    return 'official';
+  }
+};
+
+const isShopName = (s: string): boolean =>
+  /^(Amazon(\.co\.jp)?|楽天市場|楽天|Yahoo!?\s*ショッピング)$/i.test(s) || s.includes('公式');
+
+// 末尾の全角括弧の中身が店名のときだけ括弧を外す
+const productNameOf = (label: string): string => {
+  const text = label.trim();
+  const m = text.match(/^(.*)（([^（）]*)）$/s);
+  if (m && m[1].trim() && isShopName(m[2].trim())) return m[1].trim();
+  return text;
+};
+
+type ProductLink = { name: string; href: string; shop: Shop; rel: string[] };
+
+// 「▶ 製品を見る」とリンクだけの blockquote なら、そのリンクを返す。対象外なら null
+const collectProductLinks = (
+  $: cheerio.CheerioAPI,
+  $bq: ReturnType<cheerio.CheerioAPI>,
+): ProductLink[] | null => {
+  const $children = $bq.children();
+  if ($children.length !== 1 || !$children.first().is('p')) return null;
+  const $p = $children.first();
+  // blockquote 直下に文字が混ざっていたら対象外
+  const stray = $bq
+    .contents()
+    .filter((_i, n) => n !== $p[0] && !(n.type === 'text' && !$(n).text().trim()));
+  if (stray.length > 0) return null;
+
+  const nodes = $p.contents().toArray();
+  const first = nodes.find((n) => !(n.type === 'text' && !$(n).text().trim()));
+  if (!first || first.type !== 'tag' || first.name !== 'strong') return null;
+  // ▶ の後ろに絵文字/文字の異体字セレクタ（U+FE0E / U+FE0F）が付くことがある
+  if (!/^(▶[\uFE0E\uFE0F]?)?\s*製品を見る$/.test($(first).text().trim())) return null;
+
+  const items: ProductLink[] = [];
+  for (const node of nodes) {
+    if (node === first) continue;
+    if (node.type === 'text') {
+      if (
+        $(node)
+          .text()
+          .replace(/[・\s]/g, '') !== ''
+      )
+        return null;
+      continue;
+    }
+    if (node.type !== 'tag') return null;
+    if (node.name === 'br') continue;
+    if (node.name !== 'a') return null;
+    const href = $(node).attr('href') || '';
+    const name = productNameOf($(node).text());
+    if (!/^https?:\/\//i.test(href) || !name) return null;
+    // 筆者が付けた rel（sponsored 等）は引き継ぐ
+    const rel = ($(node).attr('rel') || '').split(/\s+/).filter(Boolean);
+    items.push({ name, href, shop: detectShop(href), rel });
+  }
+  return items.length > 0 ? items : null;
+};
+
+/**
+ * 「▶ 製品を見る」だけの引用ブロックを、商品名と購入ボタンの箱に置き換える
+ * 対象外（ほかの文章を含む・リンクが 0 本）の blockquote はそのまま残す
+ */
+const convertProductBoxes = ($: cheerio.CheerioAPI): void => {
+  $('blockquote').each((_, bq) => {
+    const $bq = $(bq);
+    const items = collectProductLinks($, $bq);
+    if (!items) return;
+
+    // 商品名ごとに出現順でグループ化
+    const groups = new Map<string, ProductLink[]>();
+    for (const item of items) {
+      const list = groups.get(item.name) ?? [];
+      list.push(item);
+      groups.set(item.name, list);
+    }
+
+    const $boxes = $('<div></div>');
+    groups.forEach((list, name) => {
+      const $box = $('<div class="product-box"></div>');
+      $box.append($('<p class="product-box__name"></p>').text(name));
+      const $buttons = $('<div class="product-box__buttons"></div>');
+      [...list]
+        .sort((a, b) => SHOP_ORDER.indexOf(a.shop) - SHOP_ORDER.indexOf(b.shop))
+        .forEach((item) => {
+          const rel = Array.from(new Set([...item.rel, 'noopener', 'noreferrer']));
+          $buttons.append(
+            $('<a></a>')
+              .addClass(`product-box__button product-box__button--${item.shop}`)
+              .attr('href', item.href)
+              .attr('target', '_blank')
+              .attr('rel', rel.join(' '))
+              .text(SHOP_LABEL[item.shop]),
+          );
+        });
+      $box.append($buttons);
+      $boxes.append($box);
+    });
+    $bq.replaceWith($boxes.contents());
+  });
+};
+
 /**
  * リッチテキストをHTML形式にフォーマットする
  * @param richText - リッチテキスト文字列
@@ -239,6 +385,9 @@ export const formatRichText = (richText: string): string => {
       const res = highlight($(elm).text(), lang);
       $(elm).html(res);
     });
+
+    // 「▶ 製品を見る」の引用ブロックを商品の箱にする（アフィリエイト処理より前に行う）
+    convertProductBoxes($);
 
     // アフィリエイト・広告系の外部リンクに rel="sponsored nofollow noopener" を自動付与し、
     // target="_blank" も併せて付ける（景表法ステマ規制 / Google ガイドライン対応）

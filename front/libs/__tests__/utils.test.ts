@@ -1,3 +1,4 @@
+import * as cheerio from 'cheerio';
 import { formatRichText, takeOutImage } from '../utils';
 
 describe('formatRichText', () => {
@@ -76,6 +77,122 @@ describe('formatRichText', () => {
       // タグとして解釈されず、エスケープされたまま残る
       expect(result).toContain('&lt;');
       expect(result).toContain('Hello');
+    });
+  });
+
+  describe('商品の箱（▶ 製品を見る）', () => {
+    const amazonHref =
+      'https://af.moshimo.com/af/c/click?a_id=5645665&amp;p_id=170&amp;pc_id=185&amp;pl_id=4062&amp;url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0DXF66SWR';
+    const garageHref = 'https://garage.plus.co.jp/products/detail.php?product_id=149916';
+    const rakutenHref =
+      'https://af.moshimo.com/af/c/click?a_id=5645638&amp;p_id=54&amp;pc_id=54&amp;pl_id=616&amp;url=https%3A%2F%2Fitem.rakuten.co.jp%2Fgarage-web%2F414226%2F&amp;m=abc';
+    const example1 = `<blockquote><p><strong>▶ 製品を見る</strong><br>・<a href="${amazonHref}" target="_blank" rel="noopener noreferrer">UGREEN HDMI KVM 切替器（2 入力 2 出力・4K60Hz）</a></p></blockquote>`;
+    const example2 = `<blockquote><p><strong>▶ 製品を見る</strong><br>・<a href="${garageHref}" target="_blank" rel="noopener noreferrer">fantoni GT 幅 160 奥行 80cm ダークシルバー脚（Garage 公式）</a><br>・<a href="${rakutenHref}" target="_blank" rel="noopener noreferrer">fantoni GT 幅 160 奥行 80cm ダークシルバー脚（楽天市場）</a></p></blockquote>`;
+
+    it('例1: 箱になり、店名でない括弧は商品名に残る', () => {
+      const $ = cheerio.load(formatRichText(example1), null, false);
+      expect($('blockquote').length).toBe(0);
+      expect($('.product-box').length).toBe(1);
+      expect($('.product-box__name').text()).toBe(
+        'UGREEN HDMI KVM 切替器（2 入力 2 出力・4K60Hz）',
+      );
+      const $buttons = $('.product-box__button');
+      expect($buttons.length).toBe(1);
+      expect($buttons.first().hasClass('product-box__button--amazon')).toBe(true);
+      expect($buttons.first().text()).toBe('Amazon で見る');
+    });
+
+    it('例1: アフィリエイトのボタンに rel と data-affiliate が付く', () => {
+      const $ = cheerio.load(formatRichText(example1), null, false);
+      const $a = $('.product-box__button').first();
+      expect($a.attr('rel')).toContain('sponsored');
+      expect($a.attr('rel')).toContain('nofollow');
+      expect($a.attr('data-affiliate')).toBe('true');
+      expect($a.attr('target')).toBe('_blank');
+    });
+
+    it('例2: 店名の括弧が外れて 1 箱にまとまり、楽天市場 → 公式サイトの順で並ぶ', () => {
+      const $ = cheerio.load(formatRichText(example2), null, false);
+      expect($('.product-box').length).toBe(1);
+      expect($('.product-box__name').text()).toBe('fantoni GT 幅 160 奥行 80cm ダークシルバー脚');
+      const $buttons = $('.product-box__button');
+      expect($buttons.map((_, e) => $(e).text()).get()).toEqual([
+        '楽天市場で見る',
+        '公式サイトで見る',
+      ]);
+      expect($buttons.eq(0).hasClass('product-box__button--rakuten')).toBe(true);
+      expect($buttons.eq(1).hasClass('product-box__button--official')).toBe(true);
+    });
+
+    it('例2: 公式ボタンには sponsored / data-affiliate が付かない', () => {
+      const $ = cheerio.load(formatRichText(example2), null, false);
+      const $official = $('.product-box__button--official');
+      expect($official.attr('href')).toBe(garageHref);
+      expect($official.attr('rel')).toBe('noopener noreferrer');
+      expect($official.attr('target')).toBe('_blank');
+      expect($official.attr('data-affiliate')).toBeUndefined();
+      expect($('.product-box__button--rakuten').attr('data-affiliate')).toBe('true');
+    });
+
+    it('商品名が違うと箱が 2 つになる', () => {
+      const html = `<blockquote><p><strong>▶ 製品を見る</strong><br>・<a href="https://www.amazon.co.jp/dp/AAA">商品A（Amazon）</a><br>・<a href="https://www.amazon.co.jp/dp/BBB">商品B（Amazon）</a></p></blockquote>`;
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('.product-box').length).toBe(2);
+      expect(
+        $('.product-box__name')
+          .map((_, e) => $(e).text())
+          .get(),
+      ).toEqual(['商品A', '商品B']);
+    });
+
+    it('バリューコマース経由の Yahoo!ショッピングは Yahoo のボタンになる', () => {
+      const href =
+        'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Fshop%2Fitem.html';
+      const html = `<blockquote><p><strong>▶ 製品を見る</strong><br>・<a href="${href}">商品A（Yahoo! ショッピング）</a></p></blockquote>`;
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('.product-box__name').text()).toBe('商品A');
+      expect($('.product-box__button--yahoo').length).toBe(1);
+      expect($('.product-box__button--yahoo').attr('data-affiliate')).toBe('true');
+    });
+
+    it('amazon.jp のリンクは Amazon のボタンになる', () => {
+      const html = `<blockquote><p><strong>▶ 製品を見る</strong><br>・<a href="https://amazon.jp/dp/AAA">商品A（Amazon.co.jp）</a></p></blockquote>`;
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('.product-box__name').text()).toBe('商品A');
+      expect($('.product-box__button--amazon').length).toBe(1);
+    });
+
+    it('筆者が付けた rel="sponsored" はボタンに引き継ぐ', () => {
+      const html = `<blockquote><p><strong>▶ 製品を見る</strong><br>・<a href="https://example.com/x" rel="sponsored">商品A（公式）</a></p></blockquote>`;
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('.product-box__button--official').attr('rel')).toContain('sponsored');
+    });
+
+    it('異体字セレクタ付きの ▶︎ でも箱になる', () => {
+      const html = `<blockquote><p><strong>▶︎ 製品を見る</strong><br>・<a href="https://www.amazon.co.jp/dp/AAA">商品A</a></p></blockquote>`;
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('.product-box').length).toBe(1);
+    });
+
+    it('普通の文章の blockquote は変わらない', () => {
+      const html = '<blockquote><p>引用された文章です。</p></blockquote>';
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('blockquote').length).toBe(1);
+      expect($('.product-box').length).toBe(0);
+    });
+
+    it('製品を見る以外の文章が混ざる blockquote は変わらない', () => {
+      const html = `<blockquote><p><strong>▶ 製品を見る</strong><br>おすすめです。<a href="https://www.amazon.co.jp/dp/AAA">商品A</a></p></blockquote>`;
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('blockquote').length).toBe(1);
+      expect($('.product-box').length).toBe(0);
+    });
+
+    it('リンクが 0 本の blockquote は変わらない', () => {
+      const html = '<blockquote><p><strong>▶ 製品を見る</strong></p></blockquote>';
+      const $ = cheerio.load(formatRichText(html), null, false);
+      expect($('blockquote').length).toBe(1);
+      expect($('.product-box').length).toBe(0);
     });
   });
 
