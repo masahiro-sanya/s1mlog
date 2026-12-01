@@ -146,17 +146,6 @@
   border-radius: var(--border-radius);
 }
 
-.content pre > code {
-  background-color: var(--color-bg-code);
-  display: block;
-  overflow-x: auto;
-  padding: 16px 18px;
-  font-size: 0.85rem;
-  line-height: 1.7;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-}
-
 .content p code,
 .content li code {
   background-color: var(--color-bg-sub);
@@ -164,6 +153,19 @@
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.85em;
+}
+
+/* 文中の code の指定と詳細度が同じなので、後ろに置いてリストの中のコードブロックでも勝たせる */
+.content pre > code {
+  background-color: var(--color-bg-code);
+  color: var(--color-text-code);
+  display: block;
+  overflow-x: auto;
+  padding: 16px 18px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
 }
 
 .content div[data-filename]::before {
