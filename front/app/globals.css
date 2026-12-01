@@ -18,6 +18,8 @@
   --color-bg-sub: #f5f5f6;
   /* コードブロックは highlight.js（hybrid）の配色に合わせて濃い地にする */
   --color-bg-code: #1d1f21;
+  /* 色分けされない部分の文字。code に hljs クラスは付かないので、hybrid の基本色をここで当てる */
+  --color-text-code: #c5c8c6;
   --color-bg-elevated: #ffffff;
   --color-bg-header: rgba(255, 255, 255, 0.92);
   --color-border-dark: #c9ccd1;
