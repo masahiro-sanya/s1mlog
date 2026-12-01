@@ -249,6 +249,78 @@
   margin: 0;
 }
 
+.content :global(.product-box) {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-soft);
+  border-radius: var(--border-radius-lg);
+}
+
+.content :global(.product-box__name) {
+  margin: 0 0 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.content :global(.product-box__buttons) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.content :global(.product-box__button) {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--border-radius);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 0.15s;
+}
+
+.content :global(.product-box__button:hover) {
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+
+.content :global(.product-box__button--amazon),
+.content :global(.product-box__button--amazon:hover) {
+  background-color: #ff9900;
+  color: #1a1a1a;
+}
+
+.content :global(.product-box__button--rakuten),
+.content :global(.product-box__button--rakuten:hover) {
+  background-color: #bf0000;
+  color: #ffffff;
+}
+
+.content :global(.product-box__button--yahoo),
+.content :global(.product-box__button--yahoo:hover) {
+  background-color: #ff0033;
+  color: #ffffff;
+}
+
+.content :global(.product-box__button--official),
+.content :global(.product-box__button--official:hover) {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+@media (max-width: 480px) {
+  .content :global(.product-box__buttons) {
+    flex-direction: column;
+  }
+
+  .content :global(.product-box__button) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
 .content > hr {
   margin: 3rem 0;
   height: 1px;
