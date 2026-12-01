@@ -36,6 +36,13 @@ describe('next.config.js のセキュリティヘッダ', () => {
     expect(headers['Content-Security-Policy']).not.toContain('upgrade-insecure-requests');
   });
 
+  it('script-src にもしもの bundle.js の配信元を許可する', async () => {
+    const csp = (await getHeaders())['Content-Security-Policy'];
+    const scriptSrc = csp.split('; ').find((d) => d.startsWith('script-src'));
+
+    expect(scriptSrc).toContain('https://dn.msmstatic.com');
+  });
+
   it('1 以外の値では外さない（誤設定で本番の防御が落ちないこと）', async () => {
     process.env.ALLOW_INSECURE_HTTP = 'true';
 

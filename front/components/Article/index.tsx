@@ -9,6 +9,7 @@ import TableOfContents from '../TableOfContents';
 import 'highlight.js/styles/hybrid.css';
 import AdSlot from '../AdSlot';
 import PRDisclosure from '../PRDisclosure';
+import EasyLink from '../EasyLink';
 import styles from './index.module.css';
 
 type Props = {
@@ -96,6 +97,7 @@ export default function Article({ data, breadcrumb }: Props) {
         ) : (
           <div className={styles.content} dangerouslySetInnerHTML={{ __html: secondHalfHtml }} />
         )}
+        <EasyLink />
         {AD_SLOT_ARTICLE_BOTTOM && (
           <div className={styles.adSlot}>
             <AdSlot slot={AD_SLOT_ARTICLE_BOTTOM} format="auto" />
