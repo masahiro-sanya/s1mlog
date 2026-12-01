@@ -56,6 +56,8 @@
   /* ページの左右の余白 */
   --gutter: 32px;
   --main-top: 32px;
+  /* 画面に貼り付くヘッダーの高さ（57px）に、見出しとの間を足した分 */
+  --header-offset: 72px;
 }
 
 * {
@@ -67,16 +69,20 @@
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
 }
 
 html {
+  overflow-x: hidden;
   color-scheme: light;
   scroll-behavior: smooth;
+  /* 目次から見出しへ飛んだとき、画面に貼り付いたヘッダーの下に見出しが隠れないようにする */
+  scroll-padding-top: var(--header-offset);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  /* hidden にしない。hidden だと body がスクロールの箱になり、ヘッダーの sticky が画面でなく body に貼り付いて効かなくなる */
+  overflow-x: clip;
   font-family: var(--font-sans);
   color: var(--color-text-main);
   background-color: var(--color-bg-main);
@@ -137,5 +143,7 @@ button {
   :root {
     --gutter: 16px;
     --main-top: 20px;
+    /* スマホではヘッダーを貼り付けない */
+    --header-offset: 0px;
   }
 }
