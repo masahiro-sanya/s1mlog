@@ -1,7 +1,6 @@
 .date {
-  display: inline-flex;
-  align-items: center;
   line-height: 1;
-  gap: 6px;
-  color: var(--color-text-sub);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }

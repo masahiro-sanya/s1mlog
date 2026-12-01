@@ -14,7 +14,7 @@ describe('Loading（app/loading.tsx）', () => {
   it('記事一覧の形に沿ったスケルトンを並べる', () => {
     const { container } = render(<Loading />);
 
-    expect(container.querySelectorAll('li')).toHaveLength(5);
+    expect(container.querySelectorAll('li')).toHaveLength(6);
   });
 });
 

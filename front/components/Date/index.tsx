@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { formatDate } from '@/libs/date';
 import styles from './index.module.css';
 
@@ -8,9 +7,8 @@ type Props = {
 
 export default function PublishedDate({ date }: Props) {
   return (
-    <span className={styles.date}>
-      <Image src="/clock.svg" alt="" width={16} height={16} priority />
+    <time className={styles.date} dateTime={date}>
       {formatDate(date)}
-    </span>
+    </time>
   );
 }

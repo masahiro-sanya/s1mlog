@@ -149,6 +149,59 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   },
 };
 
+// クエリと #fragment を除いた画像の場所。URL として読めないものは null
+const imageLocation = (src: string): string | null => {
+  try {
+    const url = new URL(src);
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return null;
+  }
+};
+
+// 文字も、source・br 以外の要素も入っていない箱か
+const isEmptyBox = ($box: ReturnType<cheerio.CheerioAPI>): boolean =>
+  !$box.text().trim() && $box.children().not('source, br').length === 0;
+
+/**
+ * 記事の上に出す写真と同じ画像を、本文の最初の 1 枚だけ外す（同じ写真が 2 回続けて出ないようにする）
+ * 2 枚目以降は、筆者が意図して載せ直したものとして残す
+ * @param richText - リッチテキスト文字列
+ * @param imageUrl - 記事の上に出す写真の URL
+ * @returns 外したあとの本文と、外した画像の alt（本文に無ければ本文はそのまま、alt は空）
+ */
+export const takeOutImage = (richText: string, imageUrl: string): { html: string; alt: string } => {
+  const target = imageLocation(imageUrl);
+  if (!richText || typeof richText !== 'string' || !target) return { html: richText, alt: '' };
+
+  try {
+    const $ = cheerio.load(richText, null, false);
+    const same = $('img').filter((_, elm) => imageLocation($(elm).attr('src') || '') === target);
+    if (same.length === 0) return { html: richText, alt: '' };
+
+    const $img = same.first();
+    const alt = $img.attr('alt') || '';
+    // figure は、ほかの画像を含まないときだけ説明文ごと外す（並べた別の画像を巻き込まない）
+    const $figure = $img.closest('figure');
+    if ($figure.length > 0 && $figure.find('img').length === 1) {
+      $figure.remove();
+      return { html: $.html(), alt };
+    }
+    // 画像を外して空になった箱（リンク・picture・段落）は、内側から順に一緒に外す
+    let $box = $img.parent();
+    $img.remove();
+    while ($box.is('a, picture, p') && isEmptyBox($box)) {
+      const $outer = $box.parent();
+      $box.remove();
+      $box = $outer;
+    }
+    return { html: $.html(), alt };
+  } catch (error) {
+    console.error('Error taking out image from rich text:', error);
+    return { html: richText, alt: '' };
+  }
+};
+
 /**
  * リッチテキストをHTML形式にフォーマットする
  * @param richText - リッチテキスト文字列

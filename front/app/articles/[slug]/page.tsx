@@ -123,8 +123,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <>
-      <Breadcrumb items={crumbs} />
-      <Article data={data} />
+      <Article data={data} breadcrumb={<Breadcrumb items={crumbs} />} />
       <ShareButtons url={url} title={data.title || ''} />
       <RelatedArticles current={data} />
       <JsonLd data={blogPostingSchema} />

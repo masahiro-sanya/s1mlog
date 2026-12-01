@@ -27,6 +27,8 @@ export type Blog = {
   description: string;
   content: string;
   thumbnail?: MicroCMSImage;
+  // 一覧のカードと記事の上に出す写真。thumbnail は SNS（OGP）用で、画面には出さない
+  cover?: MicroCMSImage;
   tags?: Tag[];
   writer?: Writer;
 };
@@ -34,7 +36,8 @@ export type Blog = {
 export type Article = Blog & MicroCMSContentId & MicroCMSDate;
 
 // 一覧表示で必要なフィールドのみを取得するための fields 指定（content 全文を除外して転送量を抑える）
-export const LIST_FIELDS = 'id,title,description,thumbnail,tags,publishedAt,createdAt,updatedAt';
+export const LIST_FIELDS =
+  'id,title,description,thumbnail,cover,tags,publishedAt,createdAt,updatedAt';
 
 // ビルド時のチェック - Vercelビルド時は環境変数がない可能性がある
 const isConfigured = (): boolean =>

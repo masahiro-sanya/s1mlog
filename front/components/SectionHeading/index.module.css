@@ -1,0 +1,31 @@
+/* 下に薄い線を引き、左端だけ濃くする（記事本文の大見出しと同じ形） */
+.heading {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text-strong);
+}
+
+.heading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3em;
+  height: 2px;
+  background-color: var(--color-accent);
+}
+
+.sub {
+  font-size: 0.69rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--color-text-muted);
+}

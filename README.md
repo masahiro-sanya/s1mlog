@@ -62,9 +62,11 @@ microCMS管理画面で以下のAPIを作成：
 
 | API名 | エンドポイント | フィールド |
 |------|------------|---------|
-| ブログ | blog | title, description, content, thumbnail, tags, writer |
+| ブログ | blog | title, description, content, thumbnail, cover, tags, writer |
 | タグ | tags | name |
 | ライター | writers | name, profile, image |
+
+`cover`（画像・任意）は一覧のカードと記事の上に出す写真。未設定の記事は、一覧では写真なしの黒いカードになり、記事の上には写真を出さない。記事の上では切り抜かず、元の縦横比のまま出す（一覧では切り抜く）。同じ画像が本文にもあるときは、本文の最初の 1 枚を外す。`thumbnail` は SNS（OGP）用で、画面には出さない。
 
 #### 3. ローカル開発環境のセットアップ
 ```bash
@@ -153,12 +155,12 @@ npm run dev
      - `NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_TOP` … 記事冒頭（ディスプレイ）
      - `NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_MID` … 記事中盤（インフィード/インアーティクル推奨）
      - `NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_BOTTOM` … 記事末尾（ディスプレイ）
-     - `NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR` … サイドバー（PCのみ表示）
+     - `NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR` … ページ下部のプロフィールの下（PCのみ表示）
 3. **Vercel で再ビルド**
    - microCMS Webhook 経由 or `main` への空コミット push で再デプロイ
 4. **動作確認**
    - 記事ページで4ヶ所すべてに広告が描画されること
-   - サイドバー枠はモバイル幅で非表示になっていること（CLS と AdSense ポリシー対策）
+   - プロフィール下の枠はモバイル幅で非表示になっていること（CLS と AdSense ポリシー対策）
 
 ### ステマ規制対応
 

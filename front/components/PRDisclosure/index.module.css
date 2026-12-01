@@ -4,12 +4,12 @@
   gap: 8px;
   margin: 0 0 16px;
   padding: 8px 12px;
-  border: 1px solid var(--color-border, #e6e6e6);
-  border-radius: 6px;
-  background: var(--color-bg-sub, #f7f7f8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-bg-sub);
   font-size: 0.78rem;
   line-height: 1.5;
-  color: var(--color-text-sub, #666);
+  color: var(--color-text-sub);
 }
 
 .tag {
@@ -18,9 +18,9 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--color-text, #111);
-  color: #fff;
+  border-radius: 2px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .text {
@@ -28,7 +28,7 @@
 }
 
 .link {
-  color: var(--color-link, #2666cf);
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

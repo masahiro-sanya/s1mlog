@@ -1,78 +1,79 @@
+/* 写真は本文の列より広く出すので、記事全体の幅は写真に合わせる */
 .main {
   display: block;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
-.header {
-  position: relative;
-  max-width: var(--content-max);
+.head,
+.body {
   width: 100%;
-  margin: 0 auto 32px;
-  text-align: center;
-  padding: 8px 0 4px;
+  max-width: var(--content-max);
+  margin: 0 auto;
 }
 
 .title {
-  font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  font-size: clamp(1.4rem, 2.6vw, 1.75rem);
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.022em;
-  margin-bottom: 16px;
-}
-
-.description {
-  font-size: 0.95rem;
-  color: var(--color-text-sub);
-  margin: 12px 0 20px;
-  line-height: 1.7;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--color-text-strong);
 }
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin: 24px 0 0;
-  font-size: 0.85rem;
-  color: var(--color-text-sub);
+  gap: 10px 16px;
+  margin: 14px 0 0;
 }
 
-.writer {
+.meta time {
+  font-size: 0.8rem;
+}
+
+.labels {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-right: 16px;
-  border-right: 1px solid var(--color-border);
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.writerIcon {
+/* タグは濃いグレーの地に白い字の小さい札にする */
+.label {
   display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
+  padding: 3px 9px;
+  border-radius: 2px;
+  background-color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-accent-ink);
 }
 
-.writerName {
-  font-weight: 600;
-  color: var(--color-text-main);
+.label:hover {
+  background-color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }
 
-.thumbnail {
+/* 幅は img の width 属性（枠に収めた大きさ）で決まる。画面が狭いときだけ縮む */
+.cover {
   display: block;
-  width: 100%;
-  max-width: 960px;
+  max-width: 100%;
   height: auto;
-  margin: 0 auto 48px;
-  border-radius: var(--border-radius-lg);
+  margin: 24px auto 0;
+  border-radius: var(--border-radius);
+}
+
+.body {
+  padding-top: 28px;
 }
 
 .content {
   width: 100%;
-  max-width: var(--content-max);
-  margin: 0 auto;
   font-size: 1rem;
-  line-height: 1.9;
-  color: var(--color-text-main);
+  line-height: 1.95;
+  color: var(--color-text-body);
   /* 本文は句読点を詰めない（palt を外す）。詰めると「。」の後ろが次の文字にくっついて密に見える */
   font-feature-settings: 'cv11';
   letter-spacing: 0;
@@ -88,8 +89,9 @@
 .content > h4,
 .content > h5 {
   font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.018em;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--color-text-strong);
   font-feature-settings: 'palt', 'cv11';
 }
 
@@ -100,9 +102,23 @@
   margin: 3rem 0 1.2rem;
 }
 
+/* 大見出しは下に薄い線を引き、左端だけ濃くして本文の区切りを見つけやすくする */
 .content > h2 {
-  font-size: 1.4rem;
-  margin: 2.8rem 0 1rem;
+  position: relative;
+  font-size: 1.3rem;
+  margin: 2.6em 0 1.1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.content > h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3em;
+  height: 2px;
+  background-color: var(--color-accent);
 }
 
 .content > h3 {
@@ -121,7 +137,7 @@
 }
 
 .content > p {
-  margin: 1.2rem 0;
+  margin: 1.5em 0;
 }
 
 .content > pre {
@@ -137,13 +153,14 @@
   padding: 16px 18px;
   font-size: 0.85rem;
   line-height: 1.7;
+  border: 1px solid var(--color-border);
   border-radius: var(--border-radius);
 }
 
 .content p code,
 .content li code {
-  background-color: var(--color-accent-softer);
-  color: var(--color-accent-hover);
+  background-color: var(--color-bg-sub);
+  color: var(--color-text-strong);
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.85em;
@@ -185,14 +202,14 @@
 }
 
 .content a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
 
 .content a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-link-hover);
 }
 
 .content > figure {
@@ -214,11 +231,12 @@
 
 .content strong {
   font-weight: 700;
+  color: var(--color-text-strong);
 }
 
 .content > blockquote {
-  border-left: 3px solid var(--color-accent);
-  background-color: var(--color-accent-softer);
+  border-left: 3px solid var(--color-border-dark);
+  background-color: var(--color-bg-sub);
   padding: 0.8rem 1.2rem;
   color: var(--color-text-sub);
   margin: 1.5rem 0;
@@ -253,35 +271,20 @@
 .content > table th {
   background-color: var(--color-bg-sub);
   font-weight: 600;
+  color: var(--color-text-main);
 }
 
 @media (max-width: 640px) {
-  .header {
-    margin-bottom: 24px;
+  .cover {
+    margin-top: 18px;
   }
 
-  .meta {
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.8rem;
-  }
-
-  .writer {
-    padding-right: 12px;
-  }
-
-  .writerIcon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .thumbnail {
-    margin-bottom: 32px;
-    border-radius: var(--border-radius);
+  .body {
+    padding-top: 20px;
   }
 
   .content {
-    line-height: 1.85;
+    line-height: 1.9;
   }
 
   .content > h1 {
@@ -305,9 +308,8 @@
 .adSlot {
   margin: 24px auto;
   width: 100%;
-  max-width: var(--content-max, 760px);
+  max-width: var(--content-max);
   min-height: 90px;
   display: flex;
   justify-content: center;
 }
-

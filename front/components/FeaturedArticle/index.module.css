@@ -1,0 +1,108 @@
+.hero {
+  margin: 0 0 28px;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 420px;
+  overflow: hidden;
+  border-radius: var(--border-radius-lg);
+  background-color: var(--color-photo-bg);
+  color: var(--color-on-photo);
+}
+
+.link:hover {
+  color: var(--color-on-photo);
+}
+
+/* 写真が無いときは高さを取らない */
+.noCover {
+  min-height: 0;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--photo-filter);
+  opacity: 0.55;
+  transition:
+    opacity 0.2s ease,
+    transform 0.5s ease;
+}
+
+.link:hover .image {
+  opacity: 0.68;
+  transform: scale(1.02);
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  background: var(--photo-mask);
+}
+
+.text {
+  position: relative;
+  width: 100%;
+  padding: 120px 32px 32px;
+}
+
+.noCover .text {
+  padding-top: 56px;
+}
+
+.label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--color-photo-label);
+}
+
+.title {
+  max-width: 860px;
+  margin: 12px 0 12px;
+  font-size: clamp(1.5rem, 3.4vw, 2.375rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.text time {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--color-on-photo-sub);
+}
+
+@media (max-width: 640px) {
+  .link {
+    min-height: 340px;
+  }
+
+  .noCover {
+    min-height: 0;
+  }
+
+  .text {
+    padding: 96px 18px 22px;
+  }
+
+  .noCover .text {
+    padding-top: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+
+  .link:hover .image {
+    transform: none;
+  }
+}
