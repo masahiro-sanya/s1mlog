@@ -13,10 +13,7 @@ export default function TableOfContents({ headings }: Props) {
       <p className={styles.title}>目次</p>
       <ol className={styles.list}>
         {headings.map((h) => (
-          <li
-            key={h.id}
-            className={`${styles.item} ${h.level === 3 ? styles.level3 : styles.level2}`}
-          >
+          <li key={h.id} className={`${styles.item} ${h.level === 3 ? styles.level3 : ''}`}>
             <a href={`#${h.id}`} className={styles.link}>
               {h.text}
             </a>

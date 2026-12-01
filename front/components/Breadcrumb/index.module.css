@@ -1,6 +1,6 @@
 .nav {
   font-size: 13px;
-  color: var(--color-text-muted, #555);
+  color: var(--color-text-muted);
   margin: 0 0 16px;
 }
 
@@ -28,5 +28,5 @@
 
 .sep {
   margin: 0 6px;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--color-border-dark);
 }

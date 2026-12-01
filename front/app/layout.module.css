@@ -1,66 +1,27 @@
-.container {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 760px) 1fr;
-  column-gap: 24px;
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-max);
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--main-top) var(--gutter) 56px;
+}
+
+.about {
   width: 100%;
   max-width: var(--layout-max);
   margin: 0 auto;
-  padding: 32px 24px 64px;
-  flex: 1;
-}
-
-.sidebar {
-  grid-column: 1;
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  justify-self: end;
-  width: 100%;
-  max-width: 240px;
-}
-
-.main {
-  grid-column: 2;
-  max-width: 760px;
-  width: 100%;
-  min-width: 0;
-}
-
-@media (max-width: 960px) {
-  .container {
-    grid-template-columns: minmax(0, 760px);
-    justify-content: center;
-    row-gap: 32px;
-    column-gap: 0;
-    padding: 24px 20px 48px;
-  }
-  .sidebar {
-    grid-column: 1;
-    position: static;
-    justify-self: center;
-    max-width: 100%;
-    order: 2;
-  }
-  .main {
-    grid-column: 1;
-    order: 1;
-  }
-}
-
-@media (max-width: 640px) {
-  .container {
-    row-gap: 24px;
-    padding: 16px 16px 40px;
-  }
+  padding: 0 var(--gutter) 56px;
 }
 
 .sidebarAd {
-  margin-top: 24px;
   width: 100%;
+  max-width: 336px;
   min-height: 250px;
+  margin: 32px auto 0;
 }
 
-/* モバイル幅ではサイドバー広告は記事下の AdSlot と被るので非表示 */
+/* モバイル幅ではこの広告は記事下の AdSlot と被るので非表示 */
 @media (max-width: 960px) {
   .sidebarAd {
     display: none;

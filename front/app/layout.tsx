@@ -13,7 +13,6 @@ import {
 } from '@/constants';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Nav from '@/components/Nav';
 import Profile from '@/components/Profile';
 import JsonLd from '@/components/JsonLd';
 import CookieConsent from '@/components/CookieConsent';
@@ -22,7 +21,7 @@ import AdSlot from '@/components/AdSlot';
 import './globals.css';
 import styles from './layout.module.css';
 
-// ナビに表示するタグの最大件数（一覧の表示件数 LIMIT とは別物）
+// ヘッダーに表示するタグの最大件数（一覧の表示件数 LIMIT とは別物）
 const NAV_TAG_LIMIT = 100;
 
 export const metadata: Metadata = {
@@ -146,10 +145,10 @@ export default async function RootLayout({ children }: Props) {
         <JsonLd data={[websiteSchema, organizationSchema]} />
       </head>
       <body>
-        <Header />
-        <Nav tags={tags?.contents || []} />
-        <div className={styles.container}>
-          <aside className={styles.sidebar}>
+        <Header tags={tags?.contents || []} />
+        <main className={styles.main}>{children}</main>
+        {(writer || ADSENSE_SLOTS.sidebar) && (
+          <aside className={styles.about}>
             <Profile writer={writer} />
             {ADSENSE_SLOTS.sidebar && (
               <div className={styles.sidebarAd}>
@@ -157,8 +156,7 @@ export default async function RootLayout({ children }: Props) {
               </div>
             )}
           </aside>
-          <main className={styles.main}>{children}</main>
-        </div>
+        )}
         <Footer />
         <CookieConsent />
         <AnalyticsListeners />

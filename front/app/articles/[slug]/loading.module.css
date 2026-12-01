@@ -1,32 +1,45 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 8px 0 40px;
+/* 記事（components/Article）と同じ幅・並びに置く */
+.main {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.head,
+.body {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
 }
 
 .title {
   height: 2rem;
-  width: 85%;
   border-radius: var(--border-radius);
 }
 
 .meta {
-  height: 0.85rem;
-  width: 30%;
+  width: 40%;
+  height: 1rem;
+  margin-top: 14px;
   border-radius: var(--border-radius);
 }
 
-.thumbnail {
+.cover {
   aspect-ratio: 16 / 9;
-  width: 100%;
-  border-radius: var(--border-radius-lg);
-  margin: 8px 0;
+  margin-top: 24px;
+  border-radius: var(--border-radius);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 0 40px;
 }
 
 .line {
   height: 1rem;
-  border-radius: 4px;
+  border-radius: var(--border-radius);
 }
 
 .lineShort {
@@ -58,11 +71,5 @@
   .shimmer {
     animation: none;
     background: var(--color-bg-sub);
-  }
-}
-
-@media (max-width: 640px) {
-  .title {
-    height: 1.5rem;
   }
 }

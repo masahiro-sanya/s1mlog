@@ -17,7 +17,7 @@ export default async function Page() {
   });
   return (
     <>
-      <ArticleList articles={data.contents} />
+      <ArticleList articles={data.contents} featured />
       <Pagination totalCount={data.totalCount} />
     </>
   );

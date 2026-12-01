@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Article } from '@/libs/microcms';
-import styles from './index.module.css';
-import TagList from '../TagList';
+import { cropUrl } from '@/libs/image';
 import PublishedDate from '../Date';
+import styles from './index.module.css';
 
 type Props = {
   article: Article;
@@ -11,52 +10,39 @@ type Props = {
 };
 
 export default function ArticleListItem({ article, priority = false }: Props) {
+  const cover = article.cover?.url;
+  // 題名の上に出すのは先頭のタグ 1 個だけ。カードの文字を増やさないため
+  const tag = article.tags?.[0];
   return (
-    <li className={styles.list}>
-      <Link href={`/articles/${article.id}`} className={styles.link}>
-        <div className={styles.imageWrap}>
-          {article.thumbnail ? (
+    <li className={styles.item}>
+      <Link href={`/articles/${article.id}`} className={styles.card}>
+        {/* 写真が無い記事は、同じ形の黒いカードに題名だけを載せる */}
+        {cover && (
+          <>
             <picture>
               <source
-                type="image/webp"
-                media="(max-width: 640px)"
-                srcSet={`${article.thumbnail.url}?fm=webp&fit=crop&w=720&h=405 1x, ${article.thumbnail.url}?fm=webp&fit=crop&w=720&h=405&dpr=2 2x`}
-              />
-              <source
-                type="image/webp"
-                srcSet={`${article.thumbnail.url}?fm=webp&fit=crop&w=440&h=248 1x, ${article.thumbnail.url}?fm=webp&fit=crop&w=440&h=248&dpr=2 2x`}
+                srcSet={`${cropUrl(cover, 400, 300)} 400w, ${cropUrl(cover, 800, 600)} 800w, ${cropUrl(cover, 1200, 900)} 1200w`}
+                sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 360px"
               />
               <img
-                src={`${article.thumbnail.url}?w=720`}
+                src={cropUrl(cover, 800, 600)}
                 alt=""
                 className={styles.image}
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
                 decoding="async"
-                width={article.thumbnail.width}
-                height={article.thumbnail.height}
+                width={800}
+                height={600}
               />
             </picture>
-          ) : (
-            <Image
-              className={styles.image}
-              src="/no-image.png"
-              alt="No Image"
-              width={1200}
-              height={630}
-            />
-          )}
-        </div>
-        <dl className={styles.content}>
-          <dt className={styles.title}>{article.title}</dt>
-          <dd className={styles.tagRow}>
-            {/* 一覧では先頭のタグ 1 個だけ出す。題名の下に文字を増やさないため */}
-            <TagList tags={article.tags?.slice(0, 1)} hasLink={false} />
-          </dd>
-          <dd className={styles.date}>
-            <PublishedDate date={article.publishedAt || article.createdAt} />
-          </dd>
-        </dl>
+            <span className={styles.mask} aria-hidden="true" />
+          </>
+        )}
+        <span className={styles.text}>
+          {tag && <span className={styles.label}>{tag.name}</span>}
+          <span className={styles.title}>{article.title}</span>
+          <PublishedDate date={article.publishedAt || article.createdAt} />
+        </span>
       </Link>
     </li>
   );

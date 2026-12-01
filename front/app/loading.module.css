@@ -1,46 +1,15 @@
 .list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
 .item {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 28px;
-  padding: 28px 0;
-  align-items: start;
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.item:last-child {
-  border-bottom: none;
-}
-
-.thumbnail {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   border-radius: var(--border-radius);
-  border: 1px solid var(--color-border-light);
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.line {
-  height: 1.05rem;
-  border-radius: 4px;
-}
-
-.lineShort {
-  width: 40%;
-}
-
-.lineMedium {
-  width: 70%;
 }
 
 /* スケルトンの下地。読み込み中であることだけを伝え、内容は推測させない */
@@ -71,10 +40,15 @@
   }
 }
 
+@media (max-width: 960px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
 @media (max-width: 640px) {
-  .item {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 20px 0;
+  .list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

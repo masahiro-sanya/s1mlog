@@ -6,31 +6,54 @@
     'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Kaku Gothic ProN',
     'ヒラギノ角ゴ ProN W3', YuGothic, '游ゴシック', Meiryo, 'メイリオ', sans-serif;
 
-  --color-text-main: #08090a;
-  --color-text-sub: #62666d;
+  /* 白地に濃いグレーの文字。色はここだけで決め、部品の CSS には色を直書きしない */
+  --color-text-main: #333333;
+  /* 見出しと、本文の強調 */
+  --color-text-strong: #222222;
+  --color-text-body: #333333;
+  --color-text-sub: #666b73;
   --color-text-muted: #8a8f98;
   --color-bg-main: #ffffff;
-  --color-bg-soft: #fafbfc;
-  --color-bg-sub: #f7f8f8;
-  --color-bg-code: #f4f5f5;
+  --color-bg-soft: #fafafa;
+  --color-bg-sub: #f5f5f6;
+  /* コードブロックは highlight.js（hybrid）の配色に合わせて濃い地にする */
+  --color-bg-code: #1d1f21;
   --color-bg-elevated: #ffffff;
-  --color-border-dark: #d0d6e0;
-  --color-border: #e6e8eb;
-  --color-border-light: #eef0f3;
-  --color-accent: #5e6ad2;
-  --color-accent-hover: #4f5ac9;
-  --color-accent-soft: #eef0fc;
-  --color-accent-softer: #f5f6fd;
-  --color-accent-border: #dfe2f5;
-  --color-current: #f4f5f8;
+  --color-bg-header: rgba(255, 255, 255, 0.92);
+  --color-border-dark: #c9ccd1;
+  --color-border: #e5e6e8;
+  --color-border-light: #eff0f1;
+  /* ラベル・ボタン・見出しの線に使う濃いグレー。色みは付けない */
+  --color-accent: #333333;
+  --color-accent-hover: #555555;
+  --color-accent-soft: rgba(51, 51, 51, 0.12);
+  --color-accent-border: rgba(51, 51, 51, 0.4);
+  /* 濃いグレーの上に載せる文字 */
+  --color-accent-ink: #ffffff;
+  /* 本文のリンク */
+  --color-link: #1f6fb2;
+  --color-link-hover: #17568a;
+
+  /* 一覧のカードと先頭の 1 本。ページは白地でも、ここだけ黒地に白黒の写真を敷いて題名を載せる */
+  --color-photo-bg: #16181d;
+  --color-on-photo: #ffffff;
+  --color-on-photo-sub: #c9ccd3;
+  --color-photo-label: #ffd43b;
+  /* 写真に重ねる黒のマスク。上は薄く、文字を載せる下は濃くする */
+  --photo-mask: linear-gradient(180deg, rgba(13, 14, 18, 0.15), rgba(13, 14, 18, 0.94));
+  --photo-filter: grayscale(1) contrast(1.1);
+  /* 横に流れる列の右端をぼかす幅と、そのマスク（続きがあることを示す） */
+  --edge-fade-width: 24px;
+  --edge-fade: linear-gradient(90deg, #000 calc(100% - var(--edge-fade-width)), transparent);
 
   --border-radius: 4px;
   --border-radius-lg: 8px;
-  --shadow-sm: 0 0 0 1px rgba(8, 9, 10, 0.04);
-  --shadow-md: 0 1px 2px rgba(8, 9, 10, 0.06);
 
   --content-max: 720px;
-  --layout-max: 1240px;
+  --layout-max: 1184px;
+  /* ページの左右の余白 */
+  --gutter: 32px;
+  --main-top: 32px;
 }
 
 * {
@@ -46,6 +69,7 @@ body {
 }
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -73,11 +97,13 @@ code {
 a {
   color: inherit;
   text-decoration: none;
-  transition: color 0.12s ease, opacity 0.12s ease;
+  transition:
+    color 0.12s ease,
+    opacity 0.12s ease;
 }
 
 a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 ol,
@@ -95,7 +121,7 @@ button {
 }
 
 ::selection {
-  background-color: rgba(94, 106, 210, 0.18);
+  background-color: var(--color-accent-soft);
   color: var(--color-text-main);
 }
 
@@ -103,4 +129,11 @@ button {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+    --main-top: 20px;
+  }
 }

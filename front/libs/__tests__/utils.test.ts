@@ -1,4 +1,4 @@
-import { formatRichText } from '../utils';
+import { formatRichText, takeOutImage } from '../utils';
 
 describe('formatRichText', () => {
   beforeEach(() => {
@@ -262,5 +262,62 @@ describe('formatRichText', () => {
       expect(result).toContain('loading="eager"');
       expect(result).not.toContain('loading="lazy"');
     });
+  });
+});
+
+describe('takeOutImage', () => {
+  const cover = 'https://images.microcms-assets.io/assets/abc/def/hero.jpg';
+
+  it('同じ画像を figure ごと外し、alt を返す', () => {
+    const html = `<p>前</p><figure><img src="${cover}?w=800" alt="机の写真"><figcaption>説明</figcaption></figure><p>後</p>`;
+    expect(takeOutImage(html, cover)).toEqual({ html: '<p>前</p><p>後</p>', alt: '机の写真' });
+  });
+
+  it('画像だけの段落は段落ごと外す', () => {
+    const html = `<p><img src="${cover}" alt=""></p><p>後</p>`;
+    expect(takeOutImage(html, cover).html).toBe('<p>後</p>');
+  });
+
+  it('文章と同じ段落にある画像は、画像だけ外す', () => {
+    const html = `<p>文章<img src="${cover}" alt=""></p>`;
+    expect(takeOutImage(html, cover).html).toBe('<p>文章</p>');
+  });
+
+  it('リンクで包んだ画像は、空のリンクと段落を残さない', () => {
+    const html = `<p><a href="${cover}"><img src="${cover}" alt=""></a></p><p>後</p>`;
+    expect(takeOutImage(html, cover).html).toBe('<p>後</p>');
+  });
+
+  it('同じ figure に別の画像が並んでいれば、figure と別の画像は残す', () => {
+    const html = `<figure><img src="${cover}" alt="a"><img src="https://images.microcms-assets.io/assets/abc/def/other.jpg" alt="b"><figcaption>説明</figcaption></figure>`;
+    const result = takeOutImage(html, cover);
+    expect(result.html).toContain('other.jpg');
+    expect(result.html).toContain('<figcaption>説明</figcaption>');
+    expect(result.html).not.toContain('hero.jpg');
+  });
+
+  it('別の画像は残す', () => {
+    const html = `<figure><img src="${cover}" alt="a"></figure><figure><img src="https://images.microcms-assets.io/assets/abc/def/other.jpg" alt="b"></figure>`;
+    const result = takeOutImage(html, cover);
+    expect(result.html).toContain('other.jpg');
+    expect(result.html).not.toContain('hero.jpg');
+  });
+
+  it('同じ画像が 2 回あれば、最初の 1 枚だけ外す', () => {
+    const html = `<figure><img src="${cover}" alt="最初"></figure><p>間</p><figure><img src="${cover}?w=400" alt="載せ直し"><figcaption>比較</figcaption></figure>`;
+    expect(takeOutImage(html, cover)).toEqual({
+      html: `<p>間</p><figure><img src="${cover}?w=400" alt="載せ直し"><figcaption>比較</figcaption></figure>`,
+      alt: '最初',
+    });
+  });
+
+  it('同じ画像が無ければ本文をそのまま返す', () => {
+    const html = '<p>本文<br>改行</p>';
+    expect(takeOutImage(html, cover)).toEqual({ html, alt: '' });
+  });
+
+  it('写真の URL が空なら何もしない', () => {
+    const html = `<figure><img src="${cover}" alt="a"></figure>`;
+    expect(takeOutImage(html, '')).toEqual({ html, alt: '' });
   });
 });
