@@ -387,3 +387,8 @@
   display: flex;
   justify-content: center;
 }
+
+/* もしもアフィリエイトのかんたんリンク。もしも側の CSS は上書きせず、上下の余白だけ付ける */
+.content :global(.easy-link) {
+  margin: 1.5rem 0;
+}

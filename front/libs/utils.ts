@@ -348,6 +348,106 @@ const convertProductBoxes = ($: cheerio.CheerioAPI): void => {
   });
 };
 
+const EASY_LINK_START = '<!-- START MoshimoAffiliateEasyLink -->';
+const EASY_LINK_END = '<!-- MoshimoAffiliateEasyLink END -->';
+// かんたんリンクの script の前半（bundle.js を読むローダー）。空白を除いた形で完全一致を求める
+// もしも側で版（?20220329）が変わると変換されずコードブロックのまま出るので、そのときはここを更新する
+const EASY_LINK_LOADER =
+  '(function(b,c,f,g,a,d,e){b.MoshimoAffiliateObject=a;' +
+  'b[a]=b[a]||function(){arguments.currentScript=c.currentScript' +
+  '||c.scripts[c.scripts.length-2];(b[a].q=b[a].q||[]).push(arguments)};' +
+  'c.getElementById(a)||(d=c.createElement(f),d.src=g,' +
+  'd.id=a,e=c.getElementsByTagName("body")[0],e.appendChild(d))})' +
+  '(window,document,"script","//dn.msmstatic.com/site/cardlink/bundle.js?20220329","msmaflink");';
+
+// JSON のどこかに javascript: / vbscript: / data: で始まる文字列があれば true
+// （ブラウザは URL のタブ・改行・制御文字を無視して読むので、それらを除いてから見る）
+const hasScriptUrl = (value: unknown): boolean => {
+  if (typeof value === 'string') {
+    return /^(javascript|vbscript|data):/i.test(value.replace(/[\u0000- ]/g, ''));
+  }
+  if (Array.isArray(value)) return value.some(hasScriptUrl);
+  if (value && typeof value === 'object') return Object.values(value).some(hasScriptUrl);
+  return false;
+};
+
+/**
+ * もしもアフィリエイトの「かんたんリンク」のコードなら、START〜END の文字列をそのまま返す。違えば null
+ * 規約でコードの改変が禁止されているため、返す文字列は 1 文字も変えない
+ */
+const extractEasyLink = (rawText: string): string | null => {
+  const code = rawText.trim();
+  if (!code.startsWith(EASY_LINK_START) || !code.endsWith(EASY_LINK_END)) return null;
+
+  const $c = cheerio.load(code, null, false);
+  // 先頭から順に コメント / script / div / コメント だけを許す（空白の文字は無視）
+  const nodes = $c
+    .root()
+    .contents()
+    .toArray()
+    .filter((n) => !(n.type === 'text' && !$c(n).text().trim()));
+  if (nodes.length !== 4) return null;
+  const [startNode, scriptNode, divNode, endNode] = nodes;
+  if (startNode.type !== 'comment' || endNode.type !== 'comment') return null;
+  if (scriptNode.type !== 'script' || divNode.type !== 'tag' || divNode.name !== 'div') return null;
+
+  // script は src なし・type="text/javascript" 以外の属性なし
+  const scriptAttrs = Object.keys(scriptNode.attribs ?? {});
+  if (scriptAttrs.some((a) => a !== 'type')) return null;
+  if (scriptNode.attribs.type !== undefined && scriptNode.attribs.type !== 'text/javascript') {
+    return null;
+  }
+  const script = $c(scriptNode).text();
+
+  // script は「ローダー（固定の文字列）＋ msmaflink({JSON});」だけ。JSON 以外の場所にコードを足せない
+  if (script.split('msmaflink(').length !== 2) return null;
+  const callStart = script.indexOf('msmaflink(');
+  if (script.slice(0, callStart).replace(/\s+/g, '') !== EASY_LINK_LOADER) return null;
+  const call = script.slice(callStart).match(/^msmaflink\((\{[\s\S]*\})\);\s*$/);
+  if (!call) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(call[1]);
+  } catch {
+    return null;
+  }
+  // bundle.js は JSON の URL をそのまま a の href に入れるので、javascript: などを弾く
+  if (hasScriptUrl(data)) return null;
+  const eid = (data as { eid?: unknown } | null)?.eid;
+  if (typeof eid !== 'string' || !/^[A-Za-z0-9]+$/.test(eid)) return null;
+
+  // div は id だけを持ち、中は文字だけ
+  const divAttrs = Object.keys(divNode.attribs ?? {});
+  if (divAttrs.length !== 1 || divNode.attribs.id !== `msmaflink-${eid}`) return null;
+  if ($c(divNode).children().length > 0) return null;
+
+  return code;
+};
+
+/**
+ * コードブロックに貼られた「かんたんリンク」を、ブラウザで実行させる印の div に置き換える
+ * 対象外のコードブロックはそのまま残す
+ */
+const convertEasyLinks = ($: cheerio.CheerioAPI): void => {
+  $('pre').each((_, pre) => {
+    const $pre = $(pre);
+    const code = extractEasyLink($pre.text());
+    if (code === null) return;
+
+    // data-filename 付きの div で包まれているときは、包む要素ごと置き換える
+    let $target = $pre;
+    const $parent = $pre.parent();
+    if (
+      $parent.is('div') &&
+      $parent.children().length === 1 &&
+      !$parent.contents().filter((_i, n) => n.type === 'text' && !!$(n).text().trim()).length
+    ) {
+      $target = $parent;
+    }
+    $target.replaceWith($('<div class="easy-link"></div>').attr('data-easy-link', code));
+  });
+};
+
 /**
  * リッチテキストをHTML形式にフォーマットする
  * @param richText - リッチテキスト文字列
@@ -378,6 +478,9 @@ export const formatRichText = (richText: string): string => {
         return hljs.highlightAuto(text).value; // 未登録言語などのエラー時は自動検出
       }
     };
+
+    // かんたんリンクのコードブロックは、ハイライトより前に印の div へ置き換える
+    convertEasyLinks($);
 
     // `<pre><code>` 内のコードブロックにハイライト処理を適用
     $('pre code').each((_, elm) => {
