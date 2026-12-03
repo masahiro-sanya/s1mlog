@@ -57,7 +57,7 @@
 }
 
 .label {
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.14em;
@@ -75,7 +75,7 @@
 
 .text time {
   display: block;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   color: var(--color-on-photo-sub);
 }
 

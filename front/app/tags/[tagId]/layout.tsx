@@ -18,10 +18,10 @@ export default async function TagsLayout({ children, params }: Props) {
   }
   return (
     <div>
-      <p className={styles.title}>
+      <h1 className={styles.title}>
         <TagListItem tag={tag} hasLink={false} />
         の記事一覧
-      </p>
+      </h1>
       <div>{children}</div>
     </div>
   );

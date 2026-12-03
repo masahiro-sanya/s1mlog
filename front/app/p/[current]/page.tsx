@@ -41,6 +41,7 @@ export default async function Page({ params }: Props) {
   });
   return (
     <>
+      <h1 className="visually-hidden">記事一覧（{current}ページ目）</h1>
       <ArticleList articles={data.contents} />
       <Pagination totalCount={data.totalCount} current={current} />
     </>
