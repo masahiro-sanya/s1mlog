@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cookies, draftMode } from 'next/headers';
 import { getAllContentIds, getDetail } from '@/libs/microcms';
+import { shareImageUrl } from '@/libs/image';
 import { DRAFT_KEY_COOKIE } from '@/libs/preview';
 import { SITE_NAME, SITE_URL } from '@/constants';
 import Article from '@/components/Article';
@@ -47,7 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `/articles/${slug}`;
   const title = data.title || '記事';
   const description = data.description || undefined;
-  const ogImages = data.thumbnail?.url ? [data.thumbnail.url] : ['/ogp.png'];
+  const shareImage = shareImageUrl(data);
+  const ogImages = shareImage ? [shareImage] : ['/ogp.png'];
 
   return {
     title,
@@ -85,7 +87,7 @@ export default async function Page({ params }: Props) {
   const url = `/articles/${slug}`;
   // 構造化データは trailingSlash: true に合わせて末尾 / 付き（canonical / og:url は Next が付与）
   const fullUrl = `${SITE_URL}${url}/`;
-  const imageUrl = data.thumbnail?.url || `${SITE_URL}/ogp.png`;
+  const imageUrl = shareImageUrl(data) || `${SITE_URL}/ogp.png`;
 
   const blogPostingSchema = {
     '@context': 'https://schema.org',

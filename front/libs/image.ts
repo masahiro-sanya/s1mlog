@@ -25,3 +25,12 @@ export const fitSize = (
   const fitted = Math.min(maxWidth, maxHeight * ratio, known ? (width as number) : maxWidth);
   return { width: Math.round(fitted), height: Math.round(fitted / ratio) };
 };
+
+/**
+ * 記事を X などで共有したときの画像（og:image・構造化データの image）の URL を返す
+ * 記事の上に出す写真（cover）を優先し、無ければ SNS 用のサムネイル。どちらも無ければ undefined
+ */
+export const shareImageUrl = (article: {
+  cover?: { url: string };
+  thumbnail?: { url: string };
+}): string | undefined => article.cover?.url || article.thumbnail?.url || undefined;
