@@ -29,6 +29,7 @@ export default async function Page({ searchParams }: Props) {
 
   return (
     <>
+      <h1 className="visually-hidden">{q ? `「${q}」の検索結果` : '記事の検索'}</h1>
       <ArticleList articles={data.contents} />
       <Pagination totalCount={data.totalCount} basePath="/search" q={q} />
     </>

@@ -36,7 +36,7 @@ test.describe('ホームページ', () => {
     await expect(page).toHaveURL(/\/articles\/.+/);
 
     // 記事タイトル（h1）が表示されている
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('article h1')).toBeVisible();
   });
 
   test('タグをクリックするとタグページに遷移する', async ({ page }) => {

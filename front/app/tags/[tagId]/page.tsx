@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { getAllContentIds, getListOrThrow, getTag, LIST_FIELDS } from '@/libs/microcms';
-import { LIMIT } from '@/constants';
+import { LIMIT, SITE_DESCRIPTION, SITE_NAME } from '@/constants';
 import Pagination from '@/components/Pagination';
 import ArticleList from '@/components/ArticleList';
 
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: `${tag.name} の記事一覧`,
-    description: `${tag.name} に関する記事一覧。`,
+    description: `${SITE_NAME} で ${tag.name} について書いた記事を、新しい順に並べた一覧です。${SITE_NAME} は${SITE_DESCRIPTION}です。`,
     alternates: { canonical: `/tags/${tagId}` },
     ...(robots && { robots }),
   };

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getList, getPinnedArticle, LIST_FIELDS } from '@/libs/microcms';
-import { LIMIT } from '@/constants';
+import { LIMIT, SITE_DESCRIPTION, SITE_NAME } from '@/constants';
 import Pagination from '@/components/Pagination';
 import ArticleList from '@/components/ArticleList';
 
@@ -20,6 +20,9 @@ export default async function Page() {
   ]);
   return (
     <>
+      <h1 className="visually-hidden">
+        {SITE_NAME}：{SITE_DESCRIPTION}
+      </h1>
       <ArticleList articles={data.contents} featured pinned={pinned} />
       <Pagination totalCount={data.totalCount} />
     </>
