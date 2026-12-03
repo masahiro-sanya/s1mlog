@@ -83,23 +83,16 @@
   margin-top: 0;
 }
 
-.content > h1,
 .content > h2,
 .content > h3,
 .content > h4,
-.content > h5 {
+.content > h5,
+.content > h6 {
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--color-text-strong);
   font-feature-settings: 'palt', 'cv11';
-}
-
-.content > h1 {
-  font-size: 1.7rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--color-border);
-  margin: 3rem 0 1.2rem;
 }
 
 /* 大見出しは下に薄い線を引き、左端だけ濃くして本文の区切りを見つけやすくする */
@@ -134,6 +127,11 @@
 .content > h5 {
   font-size: 1rem;
   margin: 1.6rem 0 0.5rem;
+}
+
+.content > h6 {
+  font-size: 0.95rem;
+  margin: 1.4rem 0 0.5rem;
 }
 
 .content > p {
@@ -359,10 +357,6 @@
 
   .content {
     line-height: 1.9;
-  }
-
-  .content > h1 {
-    font-size: 1.4rem;
   }
 
   .content > h2 {

@@ -544,3 +544,49 @@ describe('formatRichText: もしもアフィリエイトのかんたんリンク
     expect(html).not.toContain('easy-link');
   });
 });
+
+describe('formatRichText: 本文の見出しの段', () => {
+  const levels = (html: string): string => {
+    const $ = cheerio.load(formatRichText(html), null, false);
+    return $('h1, h2, h3, h4, h5, h6')
+      .toArray()
+      .map((el) => el.tagName)
+      .join(',');
+  };
+
+  it('h1 と h2 の本文は、h2 と h3 に下げる', () => {
+    expect(levels('<h1>a</h1><h2>b</h2><h1>c</h1>')).toBe('h2,h3,h2');
+  });
+
+  it('h1 と h3 だけの本文は、飛ばした段を詰めて h2 と h3 にする', () => {
+    expect(levels('<h1>a</h1><h3>b</h3><h3>c</h3><h1>d</h1>')).toBe('h2,h3,h3,h2');
+  });
+
+  it('h1・h3・h4・h5 の本文は、h2・h3・h4・h5 にする', () => {
+    expect(levels('<h1>a</h1><h3>b</h3><h5>c</h5><h4>d</h4>')).toBe('h2,h3,h5,h4');
+  });
+
+  it('h1〜h6 を全部使う本文は、下げた先が h6 を超えるものを h6 に止める', () => {
+    expect(levels('<h1>1</h1><h2>2</h2><h3>3</h3><h4>4</h4><h5>5</h5><h6>6</h6>')).toBe(
+      'h2,h3,h4,h5,h6,h6',
+    );
+  });
+
+  it('h1 が無い本文は、h3 から始まっていても変えない', () => {
+    expect(levels('<h2>a</h2><h3>b</h3><h4>c</h4>')).toBe('h2,h3,h4');
+    expect(levels('<h3>a</h3><h4>b</h4>')).toBe('h3,h4');
+  });
+
+  it('下げても id・属性・中身は残す', () => {
+    const $ = cheerio.load(
+      formatRichText('<h1 id="h8d027c8ed3" class="x">見出し<strong>強調</strong></h1>'),
+      null,
+      false,
+    );
+    const $h = $('h2');
+    expect($h.attr('id')).toBe('h8d027c8ed3');
+    expect($h.attr('class')).toBe('x');
+    expect($h.html()).toBe('見出し<strong>強調</strong>');
+    expect($('h1').length).toBe(0);
+  });
+});
