@@ -448,6 +448,25 @@ const convertEasyLinks = ($: cheerio.CheerioAPI): void => {
   });
 };
 
+const HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6';
+
+/**
+ * 本文に h1 があれば、使っている見出しの段を詰めて h2 から振り直す
+ * （ページの h1 は記事タイトル。目次は h2・h3 だけを拾うので、古い記事の h1 と h3 だけの本文は目次から漏れていた）
+ * h1 が無い本文は変えない
+ */
+const normalizeHeadings = ($: cheerio.CheerioAPI): void => {
+  if ($('h1').length === 0) return;
+  const headings = $(HEADING_SELECTOR).toArray();
+  const used = Array.from(new Set(headings.map((el) => Number(el.name.slice(1))))).sort(
+    (a, b) => a - b,
+  );
+  headings.forEach((el) => {
+    const rank = used.indexOf(Number(el.name.slice(1)));
+    el.name = `h${Math.min(rank + 2, 6)}`;
+  });
+};
+
 /**
  * リッチテキストをHTML形式にフォーマットする
  * @param richText - リッチテキスト文字列
@@ -460,6 +479,8 @@ export const formatRichText = (richText: string): string => {
     // まず危険なマークアップを除去してから整形する（XSS の主防御）
     const sanitized = sanitizeHtml(richText, SANITIZE_OPTIONS);
     const $ = cheerio.load(sanitized); // Cheerioインスタンスを生成
+
+    normalizeHeadings($);
 
     /**
      * ハイライト処理を適用
