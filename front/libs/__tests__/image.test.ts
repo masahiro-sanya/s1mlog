@@ -1,4 +1,4 @@
-import { cropUrl, fitSize, resizeUrl } from '../image';
+import { cropUrl, fitSize, resizeUrl, shareImageUrl } from '../image';
 
 const url = 'https://images.microcms-assets.io/assets/abc/def/hero.jpg';
 
@@ -38,5 +38,26 @@ describe('fitSize', () => {
   it('元の大きさが分からないときは 16:9 で枠いっぱいとみなす', () => {
     expect(fitSize(undefined, undefined, 960, 540)).toEqual({ width: 960, height: 540 });
     expect(fitSize(0, 0, 960, 540)).toEqual({ width: 960, height: 540 });
+  });
+});
+
+describe('shareImageUrl', () => {
+  const cover = { url: 'https://images.microcms-assets.io/assets/abc/cover.jpg' };
+  const thumbnail = { url: 'https://images.microcms-assets.io/assets/abc/thumb.jpg' };
+
+  it('cover があるときは cover を返すこと', () => {
+    expect(shareImageUrl({ cover, thumbnail })).toBe(cover.url);
+  });
+
+  it('cover が無いときは thumbnail を返すこと', () => {
+    expect(shareImageUrl({ thumbnail })).toBe(thumbnail.url);
+  });
+
+  it('cover の URL が空のときは thumbnail を返すこと', () => {
+    expect(shareImageUrl({ cover: { url: '' }, thumbnail })).toBe(thumbnail.url);
+  });
+
+  it('どちらも無いときは undefined を返すこと', () => {
+    expect(shareImageUrl({})).toBeUndefined();
   });
 });

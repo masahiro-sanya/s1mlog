@@ -77,9 +77,12 @@ describe('next.config.js のセキュリティヘッダ', () => {
 
 describe('next.config.js のリダイレクト', () => {
   const oldHost = [{ type: 'host', value: 's1mlog\\.vercel\\.app' }];
+  // 旧ドメインの転送は host 条件付き、消した記事の転送は host 条件なしで本番ドメインに効かせる
+  const oldHostRules = async () => (await nextConfig.redirects()).filter((r) => r.has);
+  const movedArticleRules = async () => (await nextConfig.redirects()).filter((r) => !r.has);
 
   it('旧ドメイン s1mlog.vercel.app のファイル・ページ・ルートを本番ドメインの最終 URL へ恒久リダイレクトすること', async () => {
-    const rules = await nextConfig.redirects();
+    const rules = await oldHostRules();
 
     expect(rules).toEqual([
       {
@@ -99,7 +102,7 @@ describe('next.config.js のリダイレクト', () => {
   });
 
   it('host 条件のドットがエスケープされ、似た名前のホストに当たらないこと', async () => {
-    const rules = await nextConfig.redirects();
+    const rules = await oldHostRules();
 
     for (const rule of rules) {
       const matcher = new RegExp(`^${rule.has[0].value}$`);
@@ -109,11 +112,24 @@ describe('next.config.js のリダイレクト', () => {
     }
   });
 
-  it('host 条件の無いリダイレクトを持たない（本番ドメイン自身がループしないこと）', async () => {
-    const rules = await nextConfig.redirects();
+  it('host 条件の無いリダイレクトは、消した記事の転送だけにすること（本番ドメイン自身がループしないこと）', async () => {
+    const rules = await movedArticleRules();
+    const sources = new Set(rules.map((r) => r.source));
 
     for (const rule of rules) {
-      expect(rule.has).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'host' })]));
+      expect(rule.source).toMatch(/^\/articles\/[^/]+$/);
+      expect(rule.destination).toMatch(/^\/articles\/[^/]+\/$/);
+      expect(rule.permanent).toBe(true);
+      // 転送先がさらに転送されると、転送の連鎖やループになる
+      expect(sources.has(rule.destination.replace(/\/$/, ''))).toBe(false);
     }
+  });
+
+  it('削除した Karabiner の記事を cornix LP のレビューへ恒久リダイレクトすること', async () => {
+    expect(await movedArticleRules()).toContainEqual({
+      source: '/articles/miaipwidmp7o',
+      destination: '/articles/6iemdw9i796/',
+      permanent: true,
+    });
   });
 });

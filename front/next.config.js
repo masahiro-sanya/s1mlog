@@ -1,3 +1,10 @@
+// 消した記事の URL を、近い内容の公開記事へ恒久リダイレクトする（[消した記事の ID, 転送先の ID]）。
+// 検索からの流入と外部リンクを 404 で捨てないため。転送先は公開中の記事にする。
+const movedArticles = [
+  // Karabiner の記事（Karabiner を使わなくなったので削除）→ 無線分割キーボード cornix LP のレビュー
+  ['miaipwidmp7o', '6iemdw9i796'],
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   trailingSlash: true,
@@ -19,6 +26,11 @@ const nextConfig = {
     const oldHost = [{ type: 'host', value: 's1mlog\\.vercel\\.app' }];
     const siteUrl = 'https://www.s1msys.com';
     return [
+      ...movedArticles.map(([from, to]) => ({
+        source: `/articles/${from}`,
+        destination: `/articles/${to}/`,
+        permanent: true,
+      })),
       {
         source: '/:file((?:[^/]+/)*[^/]+\\.\\w+)',
         has: oldHost,

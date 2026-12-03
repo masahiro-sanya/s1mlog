@@ -27,7 +27,8 @@ export type Blog = {
   description: string;
   content: string;
   thumbnail?: MicroCMSImage;
-  // 一覧のカードと記事の上に出す写真。thumbnail は SNS（OGP）用で、画面には出さない
+  // 一覧のカードと記事の上に出す写真。SNS の共有画像（og:image）にもこれを優先して使う。
+  // thumbnail は cover が無い記事の共有画像用で、画面には出さない
   cover?: MicroCMSImage;
   // トップの大きい枠にピン留めするか。項目が無い・未設定は false と同じ扱い
   pinned?: boolean;
