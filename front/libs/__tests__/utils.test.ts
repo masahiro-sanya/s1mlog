@@ -590,3 +590,69 @@ describe('formatRichText: 本文の見出しの段', () => {
     expect($('h1').length).toBe(0);
   });
 });
+
+describe('formatRichText: このサイトへのリンク', () => {
+  const link = (html: string) => cheerio.load(formatRichText(html), null, false)('a').first();
+
+  it('末尾 / 付きのパスにし、新しいタブで開かない', () => {
+    const $a = link(
+      '<p><a href="https://www.s1msys.com/articles/bdtv10ocxe3i" target="_blank" rel="noopener noreferrer">MX ERGO S</a></p>',
+    );
+    expect($a.attr('href')).toBe('/articles/bdtv10ocxe3i/');
+    expect($a.attr('target')).toBeUndefined();
+    expect($a.attr('rel')).toBeUndefined();
+    expect($a.text()).toBe('MX ERGO S');
+  });
+
+  it('www 無しのホスト・クエリ・# も扱い、/ 付きにはそのまま', () => {
+    expect(link('<a href="https://s1msys.com/articles/x?q=1#h1">a</a>').attr('href')).toBe(
+      '/articles/x/?q=1#h1',
+    );
+    expect(link('<a href="https://www.s1msys.com/articles/x/">a</a>').attr('href')).toBe(
+      '/articles/x/',
+    );
+    expect(link('<a href="https://www.s1msys.com">a</a>').attr('href')).toBe('/');
+  });
+
+  it('大文字のスキーム・スキーム無しも直し、ポート付きは変えない', () => {
+    expect(link('<a href="HTTPS://www.s1msys.com/articles/x">a</a>').attr('href')).toBe(
+      '/articles/x/',
+    );
+    expect(link('<a href="//www.s1msys.com/articles/x">a</a>').attr('href')).toBe('/articles/x/');
+    expect(link('<a href="https://www.s1msys.com:8443/articles/x">a</a>').attr('href')).toBe(
+      'https://www.s1msys.com:8443/articles/x',
+    );
+  });
+
+  it('拡張子のあるファイルには / を足さない', () => {
+    expect(link('<a href="https://www.s1msys.com/feed.xml">a</a>').attr('href')).toBe('/feed.xml');
+  });
+
+  it('noopener・noreferrer 以外の rel は残す', () => {
+    expect(
+      link('<a href="https://www.s1msys.com/a" rel="nofollow noopener" target="_blank">a</a>').attr(
+        'rel',
+      ),
+    ).toBe('nofollow');
+  });
+
+  it('ほかのサイトへのリンクは変えない', () => {
+    const $a = link(
+      '<a href="https://jezailfunder.jp/products/cornix-lp-keyboard" target="_blank" rel="noopener">a</a>',
+    );
+    expect($a.attr('href')).toBe('https://jezailfunder.jp/products/cornix-lp-keyboard');
+    expect($a.attr('target')).toBe('_blank');
+  });
+
+  it('商品の箱に入ったこのサイトへのリンクも、箱にしてからパスに直す', () => {
+    const $ = cheerio.load(
+      formatRichText(
+        '<blockquote><p><strong>▶ 製品を見る</strong> ・ <a href="https://www.s1msys.com/articles/x">デスクツアー</a></p></blockquote>',
+      ),
+      null,
+      false,
+    );
+    expect($('.product-box').length).toBe(1);
+    expect($('.product-box a').attr('href')).toBe('/articles/x/');
+  });
+});

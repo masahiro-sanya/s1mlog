@@ -467,6 +467,41 @@ const normalizeHeadings = ($: cheerio.CheerioAPI): void => {
   });
 };
 
+// 本文に書かれたこのサイトへのリンクとみなすホスト
+const SITE_HOSTS = ['www.s1msys.com', 's1msys.com'];
+
+/**
+ * 本文に書かれたこのサイトへのリンクを、同じタブで開く末尾 / 付きのパスに直す
+ * （/ 無しの URL は trailingSlash の転送を 1 回挟み、新しいタブで開くと戻るボタンで記事に戻れない）
+ * 拡張子のあるファイル（/feed.xml 等）には / を足さない
+ */
+const normalizeSiteLinks = ($: cheerio.CheerioAPI): void => {
+  $('a[href]').each((_, elm) => {
+    const $a = $(elm);
+    const href = $a.attr('href') || '';
+    // 大文字のスキーム（HTTPS://）とスキーム無し（//www.s1msys.com/…）も拾う
+    if (!/^(https?:)?\/\//i.test(href)) return;
+    let url: URL;
+    try {
+      url = new URL(href, 'https://www.s1msys.com');
+    } catch {
+      return;
+    }
+    // ポート付きは本番のページではないので触らない（パスにするとポートが落ちる）
+    if (!SITE_HOSTS.includes(url.hostname) || url.port !== '') return;
+    const last = url.pathname.split('/').pop() || '';
+    const path =
+      url.pathname.endsWith('/') || last.includes('.') ? url.pathname : `${url.pathname}/`;
+    $a.attr('href', `${path}${url.search}${url.hash}`);
+    $a.removeAttr('target');
+    const rel = ($a.attr('rel') || '')
+      .split(/\s+/)
+      .filter((r) => r && r !== 'noopener' && r !== 'noreferrer');
+    if (rel.length > 0) $a.attr('rel', rel.join(' '));
+    else $a.removeAttr('rel');
+  });
+};
+
 /**
  * リッチテキストをHTML形式にフォーマットする
  * @param richText - リッチテキスト文字列
@@ -525,6 +560,9 @@ export const formatRichText = (richText: string): string => {
       if (!$a.attr('target')) $a.attr('target', '_blank');
       $a.attr('data-affiliate', 'true');
     });
+
+    // このサイトへのリンクは同じタブで開くパスに直す（商品の箱は http で始まるリンクだけを拾うので、その後で行う）
+    normalizeSiteLinks($);
 
     // 本文の画像: 遅延読み込み・非同期デコード。microCMS 配信の静止画は webp + srcset に最適化する
     // （sizes は本文幅 --content-max: 720px = app/globals.css に合わせる）
