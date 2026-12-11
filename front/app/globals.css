@@ -157,7 +157,7 @@ button {
   :root {
     --gutter: 16px;
     --main-top: 20px;
-    /* スマホではヘッダーを貼り付けない */
-    --header-offset: 0px;
+    /* スマホのヘッダーは 2 段（約 88px）。目次から飛んだ見出しがその下に隠れないようにする */
+    --header-offset: 96px;
   }
 }
