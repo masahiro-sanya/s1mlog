@@ -5,6 +5,12 @@ jest.mock('@/libs/microcms', () => ({
   LIST_FIELDS: 'id,title',
 }));
 
+jest.mock('next/navigation', () => ({
+  notFound: jest.fn(() => {
+    throw new Error('NEXT_NOT_FOUND');
+  }),
+}));
+
 import { generateMetadata } from '../tags/[tagId]/page';
 import { getListOrThrow, getTag } from '@/libs/microcms';
 
@@ -48,14 +54,11 @@ describe('タグ一覧ページの generateMetadata', () => {
     expect(metadata.title).toBe('KVM の記事一覧');
   });
 
-  it('タグが見つからず公開記事も 0 本の場合、noindex にすること', async () => {
+  it('タグが見つからない場合、404 にすること', async () => {
     mockGetTag.mockResolvedValue(null);
     mockGetList.mockResolvedValue({ contents: [], totalCount: 0 });
 
-    const metadata = await metadataFor('unknown');
-
-    expect(metadata.robots).toEqual({ index: false, follow: true });
-    expect(metadata.title).toBeUndefined();
+    await expect(metadataFor('unknown')).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
   it('記事数はページ本体と同じ条件（そのタグを含む公開記事）で数えること', async () => {
