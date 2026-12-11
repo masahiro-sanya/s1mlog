@@ -18,8 +18,12 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tagId, current } = await params;
   const tag = await getTag(tagId);
+  // 404 の題名（not-found.tsx）を付けるため、レイアウトと同じ条件でここでも止める
+  if (!tag) {
+    notFound();
+  }
   return {
-    title: tag ? `${tag.name} の記事一覧（${current}ページ目）` : `${current}ページ目`,
+    title: `${tag.name} の記事一覧（${current}ページ目）`,
     alternates: { canonical: `/tags/${tagId}/p/${current}` },
     robots: { index: false, follow: true },
   };

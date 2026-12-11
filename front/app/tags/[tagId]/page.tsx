@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getAllContentIds, getListOrThrow, getTag, LIST_FIELDS } from '@/libs/microcms';
 import { LIMIT, SITE_DESCRIPTION, SITE_NAME } from '@/constants';
 import Pagination from '@/components/Pagination';
@@ -34,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // 公開記事が 0 本のタグは中身の無いページなので検索に出さない（サイトマップからも外している）。
   // 取得に失敗したとき（data が null）は本数が分からないので指定しない。
   const robots = data?.totalCount === 0 ? { index: false, follow: true } : undefined;
+  // レイアウトも同じ条件で 404 にする。ここで止めないと、404 の題名（not-found.tsx）が付かない
   if (!tag) {
-    return { alternates: { canonical: `/tags/${tagId}` }, ...(robots && { robots }) };
+    notFound();
   }
   return {
     title: `${tag.name} の記事一覧`,
