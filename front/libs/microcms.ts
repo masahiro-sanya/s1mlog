@@ -33,6 +33,8 @@ export type Blog = {
   // トップの大きい枠にピン留めするか。項目が無い・未設定は false と同じ扱い
   pinned?: boolean;
   tags?: Tag[];
+  // 記事末の関連記事の先頭に出す記事。指定順に並べる
+  nextReads?: Article[];
   writer?: Writer;
 };
 
