@@ -74,26 +74,38 @@ test.describe('レスポンシブデザイン', () => {
     await expect(articleLinks.first()).toBeVisible();
   });
 
-  test('PC 幅では、スクロールしてもヘッダーが画面の上に残る', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
+  for (const { name, width, height } of [
+    { name: 'PC 幅', width: 1280, height: 800 },
+    { name: 'スマホ幅', width: 375, height: 667 },
+  ]) {
+    test(`${name}では、スクロールしてもヘッダーが画面の上に残る`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
 
-    // 記事が少なくてもスクロールできるよう、ページを縦に伸ばす。
-    // 要素を足すとハイドレーションのやり直しで消えることがあるので、body の高さで伸ばす。
-    // スクロールも poll のたびにやり直し、伸ばす前後で高さが変わっても届くようにする
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          document.body.style.minHeight = '4000px';
-          window.scrollTo({ top: 1200, behavior: 'instant' });
-          return window.scrollY;
-        }),
-      )
-      .toBe(1200);
+      // 記事が少なくてもスクロールできるよう、ページを縦に伸ばす。
+      // 要素を足すとハイドレーションのやり直しで消えることがあるので、body の高さで伸ばす。
+      // スクロールも poll のたびにやり直し、伸ばす前後で高さが変わっても届くようにする
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            document.body.style.minHeight = '4000px';
+            window.scrollTo({ top: 1200, behavior: 'instant' });
+            return window.scrollY;
+          }),
+        )
+        .toBe(1200);
 
-    const header = page.locator('body > header');
-    await expect.poll(async () => (await header.boundingBox())?.y).toBeCloseTo(0, 0);
-  });
+      const header = page.locator('body > header');
+      await expect.poll(async () => (await header.boundingBox())?.y).toBeCloseTo(0, 0);
+
+      // 目次から飛んだ見出しがヘッダーの下に隠れないよう、--header-offset がヘッダーの高さを上回っている
+      const headerHeight = (await header.boundingBox())?.height ?? Infinity;
+      const scrollPaddingTop = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+      );
+      expect(scrollPaddingTop).toBeGreaterThan(headerHeight);
+    });
+  }
 
   test('タブレット表示で正しくレイアウトされる', async ({ page }) => {
     // タブレットビューポートを設定

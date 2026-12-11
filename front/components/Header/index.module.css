@@ -76,11 +76,6 @@
 }
 
 @media (max-width: 640px) {
-  /* スマホではヘッダーが 2 段になるので、画面に貼り付けない */
-  .header {
-    position: static;
-  }
-
   .inner {
     flex-wrap: wrap;
     gap: 6px 16px;
