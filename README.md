@@ -44,7 +44,7 @@ s1mlog/
 ## 🚦 クイックスタート
 
 ### 前提条件
-- Node.js 20.9以上
+- Node.js 24.24.0以上
 - microCMSアカウント
 - Vercelアカウント
 - GitHubリポジトリ

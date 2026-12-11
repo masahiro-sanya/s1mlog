@@ -25,6 +25,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          check-latest: true
           cache: npm
           cache-dependency-path: front/package-lock.json
 
@@ -71,6 +72,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          check-latest: true
           cache: npm
           cache-dependency-path: front/package-lock.json
 
