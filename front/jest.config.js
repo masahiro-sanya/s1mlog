@@ -31,12 +31,13 @@ const customJestConfig = {
   testPathIgnorePatterns: ['/node_modules/', '/.next/', '/out/', '/e2e/'],
 };
 
-// sanitize-html が引く htmlparser2 系は純 ESM（type:module・CJS ビルドなし）のため Jest の変換対象に
-// 含める必要がある。next/jest は transformIgnorePatterns を「追記」してしまい元の node_modules 無視
-// パターンが残るため、生成後に置換する（ネスト解決に備え sanitize-html 自身も許可、next 内部の
-// 変換対象 geist / next/dist は維持）。それ以外の node_modules は従来どおり変換しない。
+// sanitize-html が引く htmlparser2 系と、cheerio が引く css-what（8 系）・parse5（8 系）は純 ESM
+// （type:module・CJS ビルドなし）のため Jest の変換対象に含める必要がある。next/jest は
+// transformIgnorePatterns を「追記」してしまい元の node_modules 無視パターンが残るため、生成後に
+// 置換する（ネスト解決に備え sanitize-html 自身も許可、next 内部の変換対象 geist / next/dist は維持）。
+// それ以外の node_modules は従来どおり変換しない。
 const TRANSFORM_IGNORE = [
-  '/node_modules/(?!(geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib|sanitize-html|htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities)/)',
+  '/node_modules/(?!(geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib|sanitize-html|htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities|css-what|parse5)/)',
   '^.+\\.module\\.(css|sass|scss)$',
 ];
 
